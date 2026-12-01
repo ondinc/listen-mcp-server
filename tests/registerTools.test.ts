@@ -11,13 +11,18 @@ describe("src/tools/registerTools.ts", () => {
     const mockDeps = {
       fetchGraphQL: vi.fn(),
       fetchTranscriptSegments: vi.fn(),
+      roomPostsApi: {
+        request: vi.fn(),
+        uploadInlineImage: vi.fn(),
+        uploadMediaFile: vi.fn(),
+      },
       makeToolLogger: vi.fn(),
     };
 
     expect(() => registerTools(mockServer, mockDeps)).not.toThrow();
 
     const toolNames = registerToolMock.mock.calls.map((call) => call[0]);
-    expect(toolNames).toHaveLength(13);
+    expect(toolNames).toHaveLength(24);
     expect(toolNames).toEqual([
       "get_my_podcasts",
       "get_me",
@@ -32,6 +37,17 @@ describe("src/tools/registerTools.ts", () => {
       "update_episode_transcript_segments",
       "search_podcasts",
       "search_users",
+      "list_rooms",
+      "get_room",
+      "list_room_posts",
+      "get_room_post",
+      "upload_room_media",
+      "upload_room_image",
+      "create_room_post",
+      "update_room_post",
+      "delete_room_post",
+      "pin_room_post",
+      "unpin_room_post",
     ]);
   });
 });

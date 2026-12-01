@@ -5,6 +5,7 @@ import { logger } from "./lib/logger.js";
 import { normalizeUnknownError, toUserMessage } from "./lib/appError.js";
 import { registerTools } from "./tools/registerTools.js";
 import type { GraphQLVariables } from "./tools/toolTypes.js";
+import { roomPostsApi } from "./tools/roomPostsApi.js";
 import { fetchTranscriptSegments } from "./tools/transcriptSegmentsApi.js";
 import { fetchGraphQL } from "./tools/graphql.js";
 
@@ -33,6 +34,7 @@ function makeToolLogger(
 registerTools(server, {
   fetchGraphQL,
   fetchTranscriptSegments,
+  roomPostsApi,
   makeToolLogger,
 });
 

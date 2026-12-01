@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { RoomPostsApi } from "./roomPostsApi.js";
 import type { FetchTranscriptSegments } from "./transcriptSegmentsApi.js";
 import type { Logger } from "pino";
 
@@ -18,6 +19,7 @@ export type MakeToolLogger = (
 export type ToolDeps = {
   fetchGraphQL: FetchGraphQL;
   fetchTranscriptSegments: FetchTranscriptSegments;
+  roomPostsApi: RoomPostsApi;
   makeToolLogger: MakeToolLogger;
 };
 

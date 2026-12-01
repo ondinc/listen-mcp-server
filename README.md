@@ -41,6 +41,18 @@ AIから以下の情報にアクセスできます。
 - **`get_my_episode_reviews`**  
   ご自身が書いた「感想（EpisodeReview）」を最新順に一覧取得します。引用機能を用いた場合、引用されたテキスト（`quoteText`）を含めて取得します。
 
+- **`list_rooms` / `get_room`**  
+  ご自身がオーナーまたは共同管理者のrooom一覧・詳細（プラン・コレクション・ストレージ残量・ピン留め投稿ID）を取得します。
+
+- **`list_room_posts` / `get_room_post`**  
+  rooom内の投稿一覧・詳細（本文HTML、添付メディア、変換状態 `media_processing_status`、`updated_at`）を取得します。
+
+- **`upload_room_media` / `upload_room_image`**  
+  動画・音声・カバー画像（大容量分割アップロード対応）や本文インライン画像をアップロードします。
+
+- **`create_room_post` / `update_room_post` / `delete_room_post` / `pin_room_post` / `unpin_room_post`**  
+  rooom投稿（テキスト・画像・音声・動画）の作成、部分更新、削除、アバウト固定の切り替えを行います。
+
 ---
 
 ## 🚀 使い方 (エンドユーザー向け)
