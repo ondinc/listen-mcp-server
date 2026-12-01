@@ -53,6 +53,19 @@ AIから以下の情報にアクセスできます。
 - **`create_room_post` / `update_room_post` / `delete_room_post` / `pin_room_post` / `unpin_room_post`**  
   rooom投稿（テキスト・画像・音声・動画）の作成、部分更新、削除、アバウト固定の切り替えを行います。
 
+### rooomオーナー向けの利用イメージと必要な権限
+
+rooom のオーナーまたは共同管理者は、以下のような指示をチャットからそのまま行えます。
+
+- 「最新エピソードの文字起こしから、メンバー向けの補足記事をrooomに下書きして（関連エピソードも紐づけ）」
+- 「この限定動画（`.mp4`）とサムネイル画像をアップして、有料プラン限定・冒頭30秒お試し再生つきで金曜20時に予約投稿して」
+- 「先週の投稿の本文を一部直して、この投稿をルームのアバウトに固定して」
+
+`create_room_post` は既定で `status: "draft"`・`send_post_added_mail: false`（通知メール・Pushを飛ばさない）で作成されるため、AIに下書きを作らせて内容を確認してから公開できます。
+
+- **必要な権限**: 対象ルームのオーナーまたは共同管理者権限 ＋ APIトークンの `read`（一覧・詳細確認）、`create`（作成・メディア/画像アップロード）、`update`（部分更新・アバウト固定）、`delete`（削除）
+- **関連ドキュメント**: [LISTEN MCP Server ヘルプ](https://listen.style/document/mcp_server) / [rooom投稿の管理 REST API](https://listen.style/api-docs/room-posts)
+
 ---
 
 ## 🚀 使い方 (エンドユーザー向け)
@@ -62,6 +75,9 @@ AIから以下の情報にアクセスできます。
 1. LISTEN（ [https://listen.style/](https://listen.style/) ）にログインします。
 2. 画面右上のユーザーアイコンから「API Tokens（APIトークン）」設定ページを開きます。
 3. 新しいAPIトークンを作成し、発行された文字列を**手元にコピー**しておいてください。（※セキュリティのため、一度しか表示されません）
+
+> **最新機能（v1.2.0: rooom投稿・メディアアップロード対応）をすぐ使う場合**  
+> GitHub Release の配布パッケージ（`https://github.com/ondinc/listen-mcp-server/releases/download/v1.2.0/ondinc-listen-mcp-server-1.2.0.tgz`）を `npx` の `--package` に指定して起動できます。
 
 ### Claude Desktopでの設定
 
@@ -74,7 +90,8 @@ Claude Desktopの設定ファイル（Macの場合は `~/Library/Application Sup
       "command": "npx",
       "args": [
         "-y",
-        "@ondinc/listen-mcp-server"
+        "--package=https://github.com/ondinc/listen-mcp-server/releases/download/v1.2.0/ondinc-listen-mcp-server-1.2.0.tgz",
+        "listen-mcp-server"
       ],
       "env": {
         "LISTEN_API_TOKEN": "【コピーしたAPIトークン】",
@@ -92,7 +109,7 @@ Claude Desktopの設定ファイル（Macの場合は `~/Library/Application Sup
 
 - **Name**: `listen-mcp`
 - **Type**: `command`
-- **Command**: `npx -y @ondinc/listen-mcp-server`
+- **Command**: `npx -y --package=https://github.com/ondinc/listen-mcp-server/releases/download/v1.2.0/ondinc-listen-mcp-server-1.2.0.tgz listen-mcp-server`
 - **Environment Variables**:
   ```
   LISTEN_API_TOKEN=【コピーしたAPIトークン】
@@ -106,7 +123,7 @@ CLIから直接追加するか、設定ファイル（`config.toml`）を編集�
 **方法1：CLIから追加する（推奨）**
 ターミナルを開き、以下のコマンドの `【コピーしたAPIトークン】` の部分をご自身のものに書き換えて実行してください。
 ```bash
-codex mcp add listen-mcp --env LISTEN_API_TOKEN=【コピーしたAPIトークン】 --env LISTEN_GRAPHQL_URL=https://listen.style/graphql -- npx -y @ondinc/listen-mcp-server
+codex mcp add listen-mcp --env LISTEN_API_TOKEN=【コピーしたAPIトークン】 --env LISTEN_GRAPHQL_URL=https://listen.style/graphql -- npx -y --package=https://github.com/ondinc/listen-mcp-server/releases/download/v1.2.0/ondinc-listen-mcp-server-1.2.0.tgz listen-mcp-server
 ```
 
 **方法2：設定ファイル（config.toml）を編集する**
@@ -114,7 +131,7 @@ codex mcp add listen-mcp --env LISTEN_API_TOKEN=【コピーしたAPIトーク�
 ```toml
 [mcp_servers.listen-mcp]
 command = "npx"
-args = ["-y", "@ondinc/listen-mcp-server"]
+args = ["-y", "--package=https://github.com/ondinc/listen-mcp-server/releases/download/v1.2.0/ondinc-listen-mcp-server-1.2.0.tgz", "listen-mcp-server"]
 
 [mcp_servers.listen-mcp.env]
 LISTEN_API_TOKEN = "【コピーしたAPIトークン】"
@@ -123,7 +140,7 @@ LISTEN_GRAPHQL_URL = "https://listen.style/graphql"
 
 ### Antigravityでの設定
 
-Antigravityの設定ファイル（`~/.gemini/antigravity/mcp_config.json`）を開き、`mcpServers` オブジェクト内に以下を追記してエージェントを再読み込みしてください。
+Antigravityの設定ファイル（`~/.gemini/config/mcp_config.json`）を開き、`mcpServers` オブジェクト内に以下を追記してエージェントを再読み込みしてください。
 
 ```json
 {
@@ -132,7 +149,8 @@ Antigravityの設定ファイル（`~/.gemini/antigravity/mcp_config.json`）を
       "command": "npx",
       "args": [
         "-y",
-        "@ondinc/listen-mcp-server"
+        "--package=https://github.com/ondinc/listen-mcp-server/releases/download/v1.2.0/ondinc-listen-mcp-server-1.2.0.tgz",
+        "listen-mcp-server"
       ],
       "env": {
         "LISTEN_API_TOKEN": "【コピーしたAPIトークン】",
